@@ -1,0 +1,57 @@
+using UnityEngine;
+
+public class EnemyDragon : MonoBehaviour
+{
+
+    public GameObject dragonEggPrefab;
+
+    public float speed = 1f;
+
+    public float timeBetweenEggDrops = 1f;
+
+    public float leftRightDistance = 10f;
+
+    public float chanceDirection = 0.1f;
+
+
+    void Start()
+    {
+        Invoke("DropEgg", 2f);
+    }
+
+
+    void Update()
+    {
+        Vector3 position = transform.position;
+        position.x += speed * Time.deltaTime;
+        transform.position = position;
+
+        if (position.x < -leftRightDistance)
+        {
+            speed = Mathf.Abs(speed);
+        }
+        else if (position.x > leftRightDistance)
+        {
+            speed = -Mathf.Abs(speed);
+        }
+    }
+
+
+    private void FixedUpdate()
+    {
+        if (Random.value < chanceDirection * Time.fixedDeltaTime)
+        {
+            speed *= -1;
+        }
+    }
+
+
+    private void DropEgg()
+    {
+        Vector3 myVector = new Vector3(0.0f, 5.0f, 0.0f);
+        GameObject egg = Instantiate<GameObject>(dragonEggPrefab);
+        egg.transform.position = transform.position + myVector;
+        Invoke("DropEgg", timeBetweenEggDrops);
+    }
+
+}
