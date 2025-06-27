@@ -6,6 +6,7 @@ TagManager:
   tags:
   - Fire
   - Dragon Egg
+  - Scores
   layers:
   - Default
   - TransparentFX
