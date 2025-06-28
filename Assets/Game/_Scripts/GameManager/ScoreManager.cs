@@ -24,8 +24,6 @@ public class ScoreManager : MonoBehaviour
         if (Instance == null)
         {
             Instance = this;
-            //Делаем этот объект постоянным между сценами
-            DontDestroyOnLoad(gameObject);
         }
         else
         {
@@ -44,6 +42,12 @@ public class ScoreManager : MonoBehaviour
     public void ResetScore()
     {
         score = 0;
+    }
+
+
+    public int GetScore()
+    {
+        return score;
     }
 
 

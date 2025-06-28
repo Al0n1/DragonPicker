@@ -1,6 +1,9 @@
-using System.Collections.Generic;
+using YG;
+using YG.Utils.LB;
 using UnityEngine;
+using System.Collections.Generic;
 using UnityEngine.SceneManagement;
+using System.Collections;
 
 
 public class DragonPicker : MonoBehaviour
@@ -8,7 +11,7 @@ public class DragonPicker : MonoBehaviour
 
     public GameObject energyShieldPrefab;
 
-    public int numEnergyShields = 3;
+    public int maxNumEnergyShields = 3;
 
     public float energyShieldBottomY = -6f;
 
@@ -18,10 +21,12 @@ public class DragonPicker : MonoBehaviour
 
     public AudioSource audioSource;
 
+    private int _serverHighScore = -1;
+
 
     void Start()
     {
-        for (int i = 1; i <= numEnergyShields; i++)
+        for (int i = 1; i <= maxNumEnergyShields; i++)
         {
             GameObject tShieldGo = Instantiate<GameObject>(energyShieldPrefab);
             tShieldGo.transform.position = new Vector3(0, energyShieldBottomY, 0);
@@ -53,8 +58,77 @@ public class DragonPicker : MonoBehaviour
         if (shieldList.Count == 0)
         {
             Cursor.visible = true;
+
+            StartCoroutine(CheckAndSubmitScoreRoutine());
+
             SceneManager.LoadScene("_0Scene");
         }
     }
+
+
+    private IEnumerator CheckAndSubmitScoreRoutine()
+    {
+        // Можно показать игроку какой-нибудь UI элемент "Сохранение счета..."
+
+        // 1. Подписываемся на событие получения данных с лидерборда
+        YG2.onGetLeaderboard += OnLeaderboardGet;
+
+        // 2. Отправляем запрос на получение данных.
+        // Мы запрашиваем данные только для одного игрока - текущего.
+        YG2.GetLeaderboard("leaderboard");
+
+        // 3. Ждем, пока наш обработчик OnLeaderboardGet не получит данные
+        // и не изменит значение _serverHighScore.
+        yield return new WaitUntil(() => _serverHighScore != -1);
+
+        // 4. После получения ответа, отписываемся от события, чтобы избежать утечек памяти
+        YG2.onGetLeaderboard -= OnLeaderboardGet;
+
+        // 5. Теперь у нас есть и текущий счет, и рекорд с сервера. Сравниваем.
+        int currentScore = ScoreManager.Instance.GetScore();
+
+        if (currentScore > _serverHighScore)
+        {
+            Debug.Log($"Новый серверный рекорд: {currentScore}! Предыдущий был: {_serverHighScore}");
+            // Отправляем новый рекорд
+            YG2.SetLeaderboard("leaderboard", currentScore);
+        }
+        else
+        {
+            Debug.Log($"Рекорд не побит. Текущий счет: {currentScore}, серверный рекорд: {_serverHighScore}");
+        }
+
+        // 6. Перезагружаем сцену ПОСЛЕ завершения всех операций
+        SceneManager.LoadScene("_0Scene");
+    }
+
+
+    private void OnLeaderboardGet(LBData lb)
+    {
+        // Проверяем, что это ответ для нужного нам лидерборда
+        if (lb.technoName == "leaderboard")
+        {
+            // Ищем запись текущего игрока в полученных данных
+            var userEntry = lb.currentPlayer;
+
+            if (userEntry != null)
+            {
+                // Если запись найдена, берем его счет
+                _serverHighScore = userEntry.score;
+            }
+            else
+            {
+                // Если записи нет, значит игрок еще не попадал в таблицу.
+                // Его рекорд равен 0.
+                _serverHighScore = 0;
+            }
+        }
+    }
+
     
+    private void OnDestroy()
+    {
+        YG2.onGetLeaderboard -= OnLeaderboardGet;
+    }
+
 }
