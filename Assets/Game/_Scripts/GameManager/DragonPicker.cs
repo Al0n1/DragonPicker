@@ -61,6 +61,9 @@ public class DragonPicker : MonoBehaviour
 
             StartCoroutine(CheckAndSubmitScoreRoutine());
 
+            // Сбрасываем счет игрока
+            ScoreManager.Instance.ResetScore();
+
             SceneManager.LoadScene("_0Scene");
         }
     }
@@ -97,9 +100,6 @@ public class DragonPicker : MonoBehaviour
         {
             Debug.Log($"Рекорд не побит. Текущий счет: {currentScore}, серверный рекорд: {_serverHighScore}");
         }
-
-        // 6. Перезагружаем сцену ПОСЛЕ завершения всех операций
-        SceneManager.LoadScene("_0Scene");
     }
 
 
