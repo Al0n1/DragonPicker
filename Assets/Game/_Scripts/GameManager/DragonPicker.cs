@@ -60,11 +60,6 @@ public class DragonPicker : MonoBehaviour
             Cursor.visible = true;
 
             StartCoroutine(CheckAndSubmitScoreRoutine());
-
-            // Сбрасываем счет игрока
-            ScoreManager.Instance.ResetScore();
-
-            SceneManager.LoadScene("_0Scene");
         }
     }
 
@@ -72,6 +67,9 @@ public class DragonPicker : MonoBehaviour
     private IEnumerator CheckAndSubmitScoreRoutine()
     {
         // Можно показать игроку какой-нибудь UI элемент "Сохранение счета..."
+        
+        // Сбрасываем предыдущее значение
+        _serverHighScore = -1;
 
         // 1. Подписываемся на событие получения данных с лидерборда
         YG2.onGetLeaderboard += OnLeaderboardGet;
@@ -89,6 +87,10 @@ public class DragonPicker : MonoBehaviour
 
         // 5. Теперь у нас есть и текущий счет, и рекорд с сервера. Сравниваем.
         int currentScore = ScoreManager.Instance.GetScore();
+        
+        Debug.Log($"Статус авторизации: {YG2.player.auth}");
+        Debug.Log($"Имя игрока: {YG2.player.name}");
+        Debug.Log($"ID игрока: {YG2.player.id}");
 
         if (currentScore > _serverHighScore)
         {
@@ -100,6 +102,10 @@ public class DragonPicker : MonoBehaviour
         {
             Debug.Log($"Рекорд не побит. Текущий счет: {currentScore}, серверный рекорд: {_serverHighScore}");
         }
+
+        // 6. ТОЛЬКО ТЕПЕРЬ сбрасываем счет игрока и загружаем главное меню
+        ScoreManager.Instance.ResetScore();
+        SceneManager.LoadScene("_0Scene");
     }
 
 

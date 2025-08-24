@@ -7,7 +7,7 @@ public class ScoreManager : MonoBehaviour
     // Синглтон: статическая ссылка на единственный экземпляр этого класса
     public static ScoreManager Instance;
 
-    public static int score;
+    private int score;
 
     private TextMeshProUGUI scoreText;
 
@@ -53,7 +53,7 @@ public class ScoreManager : MonoBehaviour
 
     void Update()
     {
-        scoreText.text = $"Score: {ScoreManager.score}";
+        scoreText.text = $"Score: {score}";
     }
 
 }
