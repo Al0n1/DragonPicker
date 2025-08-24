@@ -21,15 +21,21 @@ public class DragonPicker : MonoBehaviour
 
     public AudioSource audioSource;
 
+    [Header("Система уровней")]
+    public int maxLevels = 10;
+    public int pointsPerLevel = 20;
+
     private int _serverHighScore = -1;
 
 
     void Start()
-    {
+    {        
         for (int i = 1; i <= maxNumEnergyShields; i++)
         {
             GameObject tShieldGo = Instantiate<GameObject>(energyShieldPrefab);
             tShieldGo.transform.position = new Vector3(0, energyShieldBottomY, 0);
+            
+            // Возвращаем стандартное масштабирование без увеличения по уровням
             tShieldGo.transform.localScale = new Vector3(1 * i, 1 * i, 1 * i);
 
             shieldList.Add(tShieldGo);
@@ -103,9 +109,25 @@ public class DragonPicker : MonoBehaviour
             Debug.Log($"Рекорд не побит. Текущий счет: {currentScore}, серверный рекорд: {_serverHighScore}");
         }
 
-        // 6. ТОЛЬКО ТЕПЕРЬ сбрасываем счет игрока и загружаем главное меню
-        ScoreManager.Instance.ResetScore();
-        SceneManager.LoadScene("_0Scene");
+        // 6. Определяем куда переходить после проигрыша
+        bool isFromMainMenu = !PlayerPrefs.HasKey("CurrentLevel") && !PlayerPrefs.HasKey("InfiniteMode");
+        
+        if (isFromMainMenu)
+        {
+            // Пришли из главного меню - обычное поведение (сбрасываем и идем в меню)
+            ScoreManager.Instance.ResetScore();
+            PlayerPrefs.DeleteKey("CurrentLevel");
+            PlayerPrefs.DeleteKey("ScoreAtLevelStart");  
+            PlayerPrefs.DeleteKey("InfiniteMode");
+            PlayerPrefs.Save();
+            SceneManager.LoadScene("_0Scene");
+        }
+        else
+        {
+            // Проиграли в процессе прохождения уровней - перезагружаем игру
+            // Очки НЕ сбрасываем, они сохранятся в ScoreManager
+            SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+        }
     }
 
 

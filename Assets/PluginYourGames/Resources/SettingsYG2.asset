@@ -21,7 +21,7 @@ MonoBehaviour:
     payingStatus: 0
   Leaderboards:
     enable: 1
-    saveScoreAnonymousPlayers: 1
+    saveScoreAnonymousPlayers: 0
     listLBSim:
     - technoName: test
       entries: '1. Max: 10

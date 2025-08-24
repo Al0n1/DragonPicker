@@ -15,12 +15,20 @@ public class ScoreManager : MonoBehaviour
     void Start()
     {
         scoreText = GameObject.FindWithTag("Scores").GetComponent<TextMeshProUGUI>();
+        
+        // Проверяем, если мы в главной сцене - сбрасываем счет
+        if (UnityEngine.SceneManagement.SceneManager.GetActiveScene().name == "_0Scene")
+        {
+            score = 0;
+            Debug.Log("ScoreManager: счет сброшен в главном меню");
+        }
     }
 
 
     void Awake()
     {
-        // Реализация синглтона
+        // Реализация синглтона БЕЗ DontDestroyOnLoad
+        // Это означает, что ScoreManager будет уничтожаться при смене сцены
         if (Instance == null)
         {
             Instance = this;
@@ -53,7 +61,34 @@ public class ScoreManager : MonoBehaviour
 
     void Update()
     {
-        scoreText.text = $"Score: {score}";
+        // Проверяем, находимся ли мы в бесконечном режиме
+        bool isInfiniteMode = PlayerPrefs.GetInt("InfiniteMode", 0) == 1;
+        
+        if (isInfiniteMode)
+        {
+            // В бесконечном режиме показываем только очки
+            scoreText.text = $"Очки: {score}";
+        }
+        else
+        {
+            // Обновляем текст счета с информацией о прогрессе уровня
+            if (LevelManager.Instance != null)
+            {
+                int pointsToNext = LevelManager.Instance.GetPointsToNextLevel();
+                if (pointsToNext > 0)
+                {
+                    scoreText.text = $"Очки: {score}\nДо следующего уровня: {pointsToNext}";
+                }
+                else
+                {
+                    scoreText.text = $"Очки: {score}";
+                }
+            }
+            else
+            {
+                scoreText.text = $"Очки: {score}";
+            }
+        }
     }
 
 }
